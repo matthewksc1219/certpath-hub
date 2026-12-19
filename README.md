@@ -44,3 +44,7 @@ python3 scripts/automate.py
 ## English
 
 CertPath Hub is a lifelong-learning hub integrating the existing AZ-802 and CCNA platforms and extending to more certificates, especially AI: a 16-certificate catalog with verified official links, custom study plans with dynamic pacing and milestones, spaced flashcards, mistake book, timed mock exams with original sample questions, and an AI coach (on-device rules without a key; up to 5 bring-your-own keys, free/local first, keys never leave your device and are excluded from backups). Simple/advanced modes, Traditional Chinese / Simplified Chinese / English, senior/SEN/child modes, PWA, no ads anywhere. No exam dumps; readiness is reference only, no pass guarantee.
+
+## 授權
+
+MIT License 開源，冇廣告版、免費、任何人都可以用。見 [LICENSE](LICENSE)。
