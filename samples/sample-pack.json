@@ -1,0 +1,1 @@
+{"name":"原創示例範本包 Sample Pack","modules":["AI 基礎","網絡基礎"],"flashcards":[{"front":"RAG 係咩？","back":"先檢索相關資料，再俾模型生成答案，減少幻覺。"}],"questions":[{"q":"邊種做法最能減少生成 AI 幻覺？","options":["加大溫度","RAG 檢索佐證","唔俾背景","無來源長提示"],"answer":1,"explain":"RAG 先檢索可信資料再生成。"}]}
