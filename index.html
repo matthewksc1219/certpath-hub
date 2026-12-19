@@ -53,6 +53,12 @@ table{width:100%;border-collapse:collapse}th,td{border-bottom:1px solid var(--li
 .notice{background:var(--warn);border:1px solid var(--orange);border-radius:16px;padding:16px 20px;margin:14px 0}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);padding:14px 22px;border-radius:16px;z-index:60;max-width:92vw;text-align:center;font-weight:700}
 .bottombar{display:none}
+.heat{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;max-width:560px}
+.heat div{aspect-ratio:1;border-radius:10px;background:var(--soft);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:.8rem;color:var(--muted)}
+.heat .h1{background:#bfe3da}.heat .h2{background:#6fc3b2;color:#063}.heat .h3{background:var(--teal);color:#fff;font-weight:700}
+.bars{display:flex;align-items:flex-end;gap:10px;height:150px;margin:16px 0}
+.bars figure{flex:1;margin:0;text-align:center}.bars i{display:block;background:linear-gradient(180deg,#2a9d8f,var(--teal));border-radius:10px 10px 0 0;min-height:4px}
+.bars figcaption{font-size:.85rem;color:var(--muted);margin-top:6px}
 body.simple .adv-only{display:none!important}
 body.simple .card{padding:30px}body.simple .btn{min-height:64px;font-size:1.08rem}
 @media(max-width:640px){
@@ -60,7 +66,7 @@ body.simple .card{padding:30px}body.simple .btn{min-height:64px;font-size:1.08re
  .head-tools{margin-left:0;width:100%}.head-tools select,.head-tools button{flex:1}
  nav.tabs{display:none}
  .bottombar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:50;background:var(--card);border-top:2px solid var(--line);padding:8px 6px calc(8px + env(safe-area-inset-bottom));gap:4px}
- .bottombar button{flex:1;min-height:60px;border:none;background:transparent;color:var(--ink);border-radius:14px;font-weight:700;font-size:.95rem;cursor:pointer;padding:6px 2px}
+ .bottombar button{flex:1;min-height:60px;border:none;background:transparent;color:var(--ink);border-radius:14px;font-weight:700;font-size:.88rem;line-height:1.25;cursor:pointer;padding:6px 1px}
  .bottombar button[aria-selected="true"]{background:var(--teal);color:#fff}
  main{padding-bottom:120px}.card{padding:20px}.grid{grid-template-columns:1fr}
 }
@@ -82,6 +88,7 @@ body.simple .card{padding:30px}body.simple .btn{min-height:64px;font-size:1.08re
 <section class="view" id="view-catalog"></section>
 <section class="view" id="view-plan"></section>
 <section class="view" id="view-practice"></section>
+<section class="view" id="view-report"></section>
 <section class="view" id="view-coach"></section>
 <section class="view" id="view-settings"></section>
 </main>
@@ -89,8 +96,9 @@ body.simple .card{padding:30px}body.simple .btn{min-height:64px;font-size:1.08re
 <div id="toast" class="toast" hidden role="status"></div>
 <script>
 "use strict";
-/* 續學橋 CertPath Hub v1.0.0 — local-first, no ads, no backend. Progress stays on this device. */
+/* 續學橋 CertPath Hub v1.1.0 — local-first, no ads, no backend. Progress stays on this device. */
 const VERIFIED="2026-12-19";
+const VERSION="1.1.0";
 const AZ_URL="https://matthewksc1219.github.io/az802-interactive-academy/";
 const CCNA_URL="https://matthewksc1219.github.io/ccna-interactive-academy/";
 const AZ_REPO="https://github.com/matthewksc1219/az802-interactive-academy";
@@ -98,34 +106,34 @@ const CCNA_REPO="https://github.com/matthewksc1219/ccna-interactive-academy";
 const I18N={
 "zh-Hant":{skip:"跳到主要內容",appName:"續學橋 CertPath Hub",tagline:"持續進修，一步一步考取下一張證書",today:"今日",catalog:"證書目錄",plan:"我的計劃",practice:"練習",coach:"AI 教練",settings:"設定",simple:"一般模式",advanced:"進階模式",switchAdvanced:"切換進階模式",switchSimple:"切換一般模式",
 hello:"你好",todayTask:"今日任務",noPlan:"未有進行中計劃。揀一張證書，設定考試日期同每日時間，我哋幫你排好配速。",chooseCert:"揀證書開始",streak:"連續學習日數",readiness:"信心準備度（參考）",readinessNote:"按掌握度、模擬考同重溫完成度計算，只作溫習參考，唔保證合格。",minutesToday:"今日建議分鐘",doneToday:"今日任務完成",markDone:"完成今日任務",alreadyDone:"今日已完成，做得好！休息都係學習一部分。",
-azTitle:"Microsoft AZ-802 互動教學平台",azState:"進行中（先考呢科）",ccnaTitle:"Cisco CCNA 互動教學平台",ccnaState:"待啟動（考完 AZ-802 先開始，唔催你）",openPlatform:"開啟平台",repoFallback:"GitHub 倉庫（後備）",linkNote:"連結於 2026-12-19 核實：AZ-802 公開 Pages 已開通可直接開啟；CCNA 公開 Pages 尚未開通（404，未公開或部署中），請用倉庫後備連結（需登入帳戶）或稍後再試。進度各存自己裝置，唔會互相覆蓋。",
+azTitle:"Microsoft AZ-802 互動教學平台",azState:"進行中（先考呢科）",ccnaTitle:"Cisco CCNA 互動教學平台",ccnaState:"待啟動（考完 AZ-802 先開始，唔催你）",openPlatform:"開啟平台",repoFallback:"GitHub 倉庫（後備）",linkNote:"連結於 2026-12-19 核實：AZ-802 同 CCNA 公開 Pages 均已開通，可直接開啟；CCNA 仍待考完 AZ-802 先啟動，唔催你。進度各存自己裝置，唔會互相覆蓋。",
 catalogIntro:"只收官方考綱同官方免費學習路徑；嚴禁 exam dumps／真題外洩。費用、語言、考綱以官方頁為準，核實日期：",search:"搜尋證書（例如 AI、CCNA、Azure）",all:"全部",level:"難度",hours:"預估溫習時數",fee:"考試費",official:"官方考綱／考試頁",freeLearn:"官方免費學習",prereq:"前置知識",audience:"啱邊種人",addPlan:"加入我的計劃",inPlan:"已在計劃",retiredNote:"注意：AI-900／AI-102 已於 2026 年 6 月退休，分別由 AI-901／AI-103 取代，目錄已用新編號。MS-900 亦已退休，唔再推介。",
 planIntro:"揀目標證書、考試日期、每日時間同基礎，系統即時計配速同里程碑。太趕會誠實建議加日數或改期，由你決定。",targetCert:"目標證書",examDate:"考試日期",dailyMin:"每日溫習分鐘",base:"現有基礎",base0:"零基礎",base1:"有少少認識",base2:"有實務經驗",studyDays:"每星期溫習日數",createPlan:"建立計劃",myPlans:"我的計劃",pause:"暫停",resume:"繼續",remove:"刪除",daysLeft:"距離考試日數",perDay:"每日配額（分鐘）",statusAhead:"超前",statusOn:"達標",statusBehind:"要加油／考慮加日數",tooTight:"按目前時間太趕：建議增加每日分鐘、提早開始或改考試日期。唔好捱夜，健康行先。",milestones:"里程碑",roadmap:"建議路線圖",roadmapText:"AZ-802（Windows Server 混合管理）→ CCNA（網絡基礎鞏固）→ AI-901 或 AWS AI Practitioner（AI 入門）→ AI-103／GH-300（AI 應用）→ 按工作需要揀雲端或保安進階。先打好系統同網絡底，AI 證書先學得入。",
-practiceIntro:"通用備考引擎（輕量版）：範本包匯入、翻卡間隔重溫、錯題本、計時模擬考。題目為原創示例或你匯入嘅範本包，唔係真題。",flashcards:"翻卡重溫",flip:"揭曉答案",know:"識",dontKnow:"未識",dueCards:"今日到期翻卡",noDue:"今日冇到期翻卡。",mock:"計時模擬考（原創示例題）",startMock:"開始模擬考",submitMock:"交卷批改",score:"得分",mistakes:"錯題本",noMistakes:"未有錯題，繼續努力。",clearMistakes:"清除錯題",pack:"範本包匯入／匯出",packNote:"範本包係 JSON：{name, modules[], flashcards[{front,back}], questions[{q,options[],answer,explain}]}。匯入前請確保內容合法原創，唔好匯入 dumps。",importPack:"匯入範本包",exportPack:"匯出示例範本包",timeLeft:"剩餘時間",
+practiceIntro:"通用備考引擎（輕量版）：範本包匯入、翻卡間隔重溫、錯題本、計時模擬考。題目為原創示例或你匯入嘅範本包，唔係真題。",flashcards:"翻卡重溫",flip:"揭曉答案",know:"識",dontKnow:"未識",dueCards:"今日到期翻卡",noDue:"今日冇到期翻卡。",mock:"計時模擬考（原創示例題）",startMock:"開始模擬考",submitMock:"交卷批改",score:"得分",mistakes:"錯題本",noMistakes:"未有錯題，繼續努力。",clearMistakes:"清除錯題",pack:"範本包匯入／匯出",packNote:"支援 CertAnvil schema 1.0／1.1 範本包同舊格式 JSON。匯入前請確保內容合法原創，唔好匯入 dumps。",importPack:"匯入範本包",exportPack:"匯出示例範本包",timeLeft:"剩餘時間",
 coachIntro:"無 Key 都用到：本機規則教練按你嘅計劃、錯題同配速俾建議。有需要先加自帶 AI Agent Key（最多 5 個），免費／本地優先。",localCoach:"本機教練建議",askCoach:"問教練（本機規則）",coachPlaceholder:"例如：我應該點溫？／我錯題多點算？",send:"送出",aiKeys:"AI Agent Key（進階）",aiNote:"Key 只存你部裝置，絕不上傳後端，匯出備份自動剔除，費用自付。免費額度唔綁卡優先；付費只列可選並明示收費；額度用完降級本機，唔彈付費升級。私隱敏感內容優先用本地 Agent（完全本機唔上傳）。",provider:"供應商",apiKey:"API Key",baseUrl:"Base URL",model:"模型",testConn:"測試連線",saveSlot:"儲存槽位",detect:"貼 Key 自動估計供應商",previewSend:"送去雲端 AI 前會先預覽內容俾你確認。",confirmSend:"確認內容，送去 AI",cancel:"取消",
 settingsTitle:"個人化與無障礙",displayName:"顯示名稱",fontSize:"字體大小",normal:"標準",large:"大",xlarge:"特大",theme:"主題",themeAuto:"跟系統",themeLight:"淺色",themeDark:"深色",contrast:"高對比",reduceMotion:"減少動畫",lowStim:"低刺激模式",readAloud:"朗讀本頁重點",startPage:"開啟時先去",reminder:"每日提醒時間（只存裝置，唔會自動推送）",audienceMode:"使用者模式",audAdult:"成年人",audTeen:"青少年",audSenior:"長者",audSEN:"SEN 易讀",audChild:"小朋友（家長陪同）",childNote:"小朋友模式：隱藏 AI Key 同外部購買連結，建議家長／教師陪同，唔收集兒童個人資料。",
 syncTitle:"備份與同步",exportBackup:"匯出備份 JSON（剔除 Key）",importBackup:"匯入備份 JSON",syncNote:"Google Drive／OneDrive：用你自己帳戶同步備份檔。方法一（手動，最穩陣）：匯出 JSON 後自己上載去 Drive／OneDrive，需要時下載匯入。方法二（進階引導）：自備 OAuth Client ID 直連，最小權限（Drive 只存取本程式建立嘅檔、OneDrive 只存取應用程式資料夾），逐步申請見下方引導。平台唔收集密碼，同步檔唔含 Key。唔連接雲端，本機功能照常完整。",pwaTitle:"安裝做 App（PWA）",pwaNote:"iPhone／iPad：Safari 分享 → 加入主畫面。Android／桌面 Chrome：安裝應用程式。首次開啟需要網絡，唔係 100% 離線；之後常用頁面可離線開啟，外部官方連結仍需網絡。",
-saved:"已儲存",added:"已加入計劃",removed:"已刪除",imported:"匯入成功",importFail:"匯入失敗，請檢查檔案格式。",connOk:"連線成功",connFail:"連線失敗（可能係 Key、網絡或 CORS 問題）；本機功能不受影響。",noKey:"未設定 Key，用本機教練。",feeOfficial:"以官方頁為準（按地區）",langOfficial:"以官方頁為準",verifiedOn:"核實",sampleQ:"原創示例題",explain:"詳解",correct:"答啱",wrong:"答錯",nextReview:"下次重溫",days:"日",hoursUnit:"小時",minUnit:"分鐘",progress:"進度",complete:"完成",notStarted:"未開始",paused:"已暫停",active:"進行中",footer:"續學橋係非官方個人學習工具，與 Microsoft、Cisco、AWS、Google、CompTIA 無隸屬或認可關係，商標屬其擁有人。考試內容以官方考綱為準；準備度只作參考，唔保證合格。全站無廣告。"},
+saved:"已儲存",added:"已加入計劃",removed:"已刪除",imported:"匯入成功",importFail:"匯入失敗，請檢查檔案格式。",connOk:"連線成功",connFail:"連線失敗（可能係 Key、網絡或 CORS 問題）；本機功能不受影響。",noKey:"未設定 Key，用本機教練。",feeOfficial:"以官方頁為準（按地區）",langOfficial:"以官方頁為準",verifiedOn:"核實",sampleQ:"原創示例題",explain:"詳解",correct:"答啱",wrong:"答錯",nextReview:"下次重溫",days:"日",hoursUnit:"小時",minUnit:"分鐘",progress:"進度",complete:"完成",notStarted:"未開始",paused:"已暫停",active:"進行中",report:"週報",weeklyReport:"本週學習報告",weeklyIntro:"由你部裝置嘅本機紀錄生成，唔上傳任何資料。",weekMinutes:"本週學習分鐘",weekDays:"本週學習日數",weekReviews:"本週翻卡重溫",weekCleared:"本週錯題清除",weekMocks:"本週模擬考次數",mockAvg:"模擬考平均分",readinessChange:"準備度變化",noHistory:"未有足夠歷史快照，趨勢由今週開始記錄。",historyNote:"每日學習時自動儲存準備度快照，之後週報會顯示變化。",copyReport:"複製報告",downloadReport:"下載 Markdown",copied:"已複製",calendar:"學習日曆（最近 28 日）",calendarNote:"顏色越深代表嗰日學習分鐘越多；撳唔到嘅日子即係未有紀錄，唔填假數字。",packLibrary:"CertAnvil 範本包庫",packLibraryIntro:"以下 12 包嚟自「證途鑄考 CertAnvil Studio」範本包目錄（數字按範本包檔案真數）。CertAnvil 網站未公開，所以唔俾連結；由 CertAnvil 匯出 .pack.json 後，喺下面匯入本平台即可。",modulesUnit:"模塊",questionsUnit:"題",cardsUnit:"翻卡",importGuide:"匯入引導：揀 CertAnvil 匯出嘅 .pack.json 檔 → 系統驗證 schema → 模塊／翻卡／五種題型自動映射 → 顯示匯入摘要同未映射欄位。",ignoredFields:"未映射欄位（已忽略，唔影響翻卡／題目）",importedSummary:"匯入摘要",exportCertAnvil:"匯出 CertAnvil 格式範本包",anki:"Anki 匯出／匯入",ankiIntro:"匯出 TSV 可直接喺 Anki「匯入檔案」揀用；亦可匯入 Anki 匯出嘅 TSV（正面／背面／標籤）。",deckName:"牌組名",tags:"標籤（空格分隔）",includeMistakes:"包埋錯題變卡",exportAnki:"匯出 Anki TSV",importAnki:"匯入 Anki TSV",thisWeek:"本週一覽",viewReport:"睇本週報告",emptyWeek:"今週未有學習紀錄。完成今日任務或重溫幾張翻卡，報告就會開始累積，唔使急。",planStatus:"計劃配速狀態",multiHint:"多選：揀晒所有正確選項",orderingHint:"排序：為每個選項揀正確次序",scenario:"情境",footer:"續學橋係非官方個人學習工具，與 Microsoft、Cisco、AWS、Google、CompTIA 無隸屬或認可關係，商標屬其擁有人。考試內容以官方考綱為準；準備度只作參考，唔保證合格。全站無廣告。"},
 "zh-Hans":{skip:"跳到主要内容",appName:"续学桥 CertPath Hub",tagline:"持续进修，一步一步考取下一张证书",today:"今日",catalog:"证书目录",plan:"我的计划",practice:"练习",coach:"AI 教练",settings:"设置",simple:"一般模式",advanced:"进阶模式",switchAdvanced:"切换进阶模式",switchSimple:"切换一般模式",
 hello:"你好",todayTask:"今日任务",noPlan:"还没有进行中计划。选一张证书，设置考试日期和每日时间，我们帮你排好配速。",chooseCert:"选证书开始",streak:"连续学习天数",readiness:"信心准备度（参考）",readinessNote:"按掌握度、模拟考和重温完成度计算，只作温习参考，不保证合格。",minutesToday:"今日建议分钟",doneToday:"今日任务完成",markDone:"完成今日任务",alreadyDone:"今日已完成，做得好！休息也是学习的一部分。",
-azTitle:"Microsoft AZ-802 互动教学平台",azState:"进行中（先考这科）",ccnaTitle:"Cisco CCNA 互动教学平台",ccnaState:"待启动（考完 AZ-802 才开始，不催你）",openPlatform:"开启平台",repoFallback:"GitHub 仓库（后备）",linkNote:"链接于 2026-12-19 核实：AZ-802 公开 Pages 已开通可直接开启；CCNA 公开 Pages 尚未开通（404，未公开或部署中），请用仓库后备链接（需登录账户）或稍后再试。进度各存自己装置，不会互相覆盖。",
+azTitle:"Microsoft AZ-802 互动教学平台",azState:"进行中（先考这科）",ccnaTitle:"Cisco CCNA 互动教学平台",ccnaState:"待启动（考完 AZ-802 才开始，不催你）",openPlatform:"开启平台",repoFallback:"GitHub 仓库（后备）",linkNote:"链接于 2026-12-19 核实：AZ-802 和 CCNA 公开 Pages 均已开通，可直接开启；CCNA 仍待考完 AZ-802 才启动，不催你。进度各存自己装置，不会互相覆盖。",
 catalogIntro:"只收官方考纲和官方免费学习路径；严禁 exam dumps／真题外泄。费用、语言、考纲以官方页为准，核实日期：",search:"搜寻证书（例如 AI、CCNA、Azure）",all:"全部",level:"难度",hours:"预估温习时数",fee:"考试费",official:"官方考纲／考试页",freeLearn:"官方免费学习",prereq:"前置知识",audience:"适合人群",addPlan:"加入我的计划",inPlan:"已在计划",retiredNote:"注意：AI-900／AI-102 已于 2026 年 6 月退休，分别由 AI-901／AI-103 取代，目录已用新编号。MS-900 亦已退休，不再推介。",
 planIntro:"选目标证书、考试日期、每日时间和基础，系统即时计配速和里程碑。太赶会诚实建议加天数或改期，由你决定。",targetCert:"目标证书",examDate:"考试日期",dailyMin:"每日温习分钟",base:"现有基础",base0:"零基础",base1:"有一点认识",base2:"有实务经验",studyDays:"每星期温习天数",createPlan:"建立计划",myPlans:"我的计划",pause:"暂停",resume:"继续",remove:"删除",daysLeft:"距离考试天数",perDay:"每日配额（分钟）",statusAhead:"超前",statusOn:"达标",statusBehind:"要加油／考虑加天数",tooTight:"按目前时间太赶：建议增加每日分钟、提早开始或改考试日期。不要熬夜，健康行先。",milestones:"里程碑",roadmap:"建议路线图",roadmapText:"AZ-802（Windows Server 混合管理）→ CCNA（网络基础巩固）→ AI-901 或 AWS AI Practitioner（AI 入门）→ AI-103／GH-300（AI 应用）→ 按工作需要选云端或保安进阶。先打好系统和网络底，AI 证书才学得入。",
-practiceIntro:"通用备考引擎（轻量版）：范本包汇入、翻卡间隔重温、错题本、计时模拟考。题目为原创示例或你汇入的范本包，不是真题。",flashcards:"翻卡重温",flip:"揭晓答案",know:"识",dontKnow:"未识",dueCards:"今日到期翻卡",noDue:"今日没有到期翻卡。",mock:"计时模拟考（原创示例题）",startMock:"开始模拟考",submitMock:"交卷批改",score:"得分",mistakes:"错题本",noMistakes:"还没有错题，继续努力。",clearMistakes:"清除错题",pack:"范本包汇入／汇出",packNote:"范本包是 JSON：{name, modules[], flashcards[{front,back}], questions[{q,options[],answer,explain}]}。汇入前请确保内容合法原创，不要汇入 dumps。",importPack:"汇入范本包",exportPack:"汇出示例范本包",timeLeft:"剩余时间",
+practiceIntro:"通用备考引擎（轻量版）：范本包汇入、翻卡间隔重温、错题本、计时模拟考。题目为原创示例或你汇入的范本包，不是真题。",flashcards:"翻卡重温",flip:"揭晓答案",know:"识",dontKnow:"未识",dueCards:"今日到期翻卡",noDue:"今日没有到期翻卡。",mock:"计时模拟考（原创示例题）",startMock:"开始模拟考",submitMock:"交卷批改",score:"得分",mistakes:"错题本",noMistakes:"还没有错题，继续努力。",clearMistakes:"清除错题",pack:"范本包汇入／汇出",packNote:"支持 CertAnvil schema 1.0／1.1 范本包和旧格式 JSON。汇入前请确保内容合法原创，不要汇入 dumps。",importPack:"汇入范本包",exportPack:"汇出示例范本包",timeLeft:"剩余时间",
 coachIntro:"无 Key 也能用：本机规则教练按你的计划、错题和配速给建议。有需要才加自带 AI Agent Key（最多 5 个），免费／本地优先。",localCoach:"本机教练建议",askCoach:"问教练（本机规则）",coachPlaceholder:"例如：我应该怎么温？／我错题多怎么办？",send:"送出",aiKeys:"AI Agent Key（进阶）",aiNote:"Key 只存你的装置，绝不上载后端，汇出备份自动剔除，费用自付。免费额度不绑卡优先；付费只列可选并明示收费；额度用完降级本机，不弹付费升级。私隐敏感内容优先用本地 Agent（完全本机不上载）。",provider:"供应商",apiKey:"API Key",baseUrl:"Base URL",model:"模型",testConn:"测试连线",saveSlot:"储存槽位",detect:"贴 Key 自动估计供应商",previewSend:"送去云端 AI 前会先预览内容给你确认。",confirmSend:"确认内容，送去 AI",cancel:"取消",
 settingsTitle:"个人化与无障碍",displayName:"显示名称",fontSize:"字体大小",normal:"标准",large:"大",xlarge:"特大",theme:"主题",themeAuto:"跟系统",themeLight:"浅色",themeDark:"深色",contrast:"高对比",reduceMotion:"减少动画",lowStim:"低刺激模式",readAloud:"朗读本页重点",startPage:"开启时先去",reminder:"每日提醒时间（只存装置，不会自动推送）",audienceMode:"使用者模式",audAdult:"成年人",audTeen:"青少年",audSenior:"长者",audSEN:"SEN 易读",audChild:"小朋友（家长陪同）",childNote:"小朋友模式：隐藏 AI Key 和外部购买链接，建议家长／教师陪同，不收集儿童个人资料。",
 syncTitle:"备份与同步",exportBackup:"汇出备份 JSON（剔除 Key）",importBackup:"汇入备份 JSON",syncNote:"Google Drive／OneDrive：用你自己账户同步备份档。方法一（手动，最稳阵）：汇出 JSON 后自己上载去 Drive／OneDrive，需要时下载汇入。方法二（进阶引导）：自备 OAuth Client ID 直连，最小权限（Drive 只存取本程式建立的档、OneDrive 只存取应用程式资料夹），逐步申请见下方引导。平台不收集密码，同步档不含 Key。不连接云端，本机功能照常完整。",pwaTitle:"安装做 App（PWA）",pwaNote:"iPhone／iPad：Safari 分享 → 加入主画面。Android／桌面 Chrome：安装应用程式。首次开启需要网络，不是 100% 离线；之后常用页面可离线开启，外部官方链接仍需网络。",
-saved:"已储存",added:"已加入计划",removed:"已删除",imported:"汇入成功",importFail:"汇入失败，请检查档案格式。",connOk:"连线成功",connFail:"连线失败（可能是 Key、网络或 CORS 问题）；本机功能不受影响。",noKey:"未设置 Key，用本机教练。",feeOfficial:"以官方页为准（按地区）",langOfficial:"以官方页为准",verifiedOn:"核实",sampleQ:"原创示例题",explain:"详解",correct:"答对",wrong:"答错",nextReview:"下次重温",days:"天",hoursUnit:"小时",minUnit:"分钟",progress:"进度",complete:"完成",notStarted:"未开始",paused:"已暂停",active:"进行中",footer:"续学桥是非官方个人学习工具，与 Microsoft、Cisco、AWS、Google、CompTIA 无隶属或认可关系，商标属其拥人。考试内容以官方考纲为准；准备度只作参考，不保证合格。全站无广告。"},
+saved:"已储存",added:"已加入计划",removed:"已删除",imported:"汇入成功",importFail:"汇入失败，请检查档案格式。",connOk:"连线成功",connFail:"连线失败（可能是 Key、网络或 CORS 问题）；本机功能不受影响。",noKey:"未设置 Key，用本机教练。",feeOfficial:"以官方页为准（按地区）",langOfficial:"以官方页为准",verifiedOn:"核实",sampleQ:"原创示例题",explain:"详解",correct:"答对",wrong:"答错",nextReview:"下次重温",days:"天",hoursUnit:"小时",minUnit:"分钟",progress:"进度",complete:"完成",notStarted:"未开始",paused:"已暂停",active:"进行中",report:"周报",weeklyReport:"本周学习报告",weeklyIntro:"由你装置的本机纪录生成，不上载任何资料。",weekMinutes:"本周学习分钟",weekDays:"本周学习天数",weekReviews:"本周翻卡重温",weekCleared:"本周错题清除",weekMocks:"本周模拟考次数",mockAvg:"模拟考平均分",readinessChange:"准备度变化",noHistory:"还没有足够历史快照，趋势由本周开始记录。",historyNote:"每日学习时自动储存准备度快照，之后周报会显示变化。",copyReport:"复制报告",downloadReport:"下载 Markdown",copied:"已复制",calendar:"学习日历（最近 28 天）",calendarNote:"颜色越深代表那天学习分钟越多；没有纪录的日子不填假数字。",packLibrary:"CertAnvil 范本包库",packLibraryIntro:"以下 12 包来自「证途铸考 CertAnvil Studio」范本包目录（数字按范本包档案真数）。CertAnvil 网站未公开，所以不给链接；由 CertAnvil 汇出 .pack.json 后，在下面汇入本平台即可。",modulesUnit:"模块",questionsUnit:"题",cardsUnit:"翻卡",importGuide:"汇入引导：选 CertAnvil 汇出的 .pack.json 档 → 系统验证 schema → 模块／翻卡／五种题型自动映射 → 显示汇入摘要和未映射栏位。",ignoredFields:"未映射栏位（已忽略，不影响翻卡／题目）",importedSummary:"汇入摘要",exportCertAnvil:"汇出 CertAnvil 格式范本包",anki:"Anki 汇出／汇入",ankiIntro:"汇出 TSV 可直接在 Anki「汇入档案」选用；亦可汇入 Anki 汇出的 TSV（正面／背面／标签）。",deckName:"牌组名",tags:"标签（空格分隔）",includeMistakes:"包含错题变卡",exportAnki:"汇出 Anki TSV",importAnki:"汇入 Anki TSV",thisWeek:"本周一览",viewReport:"看本周报告",emptyWeek:"本周还没有学习纪录。完成今日任务或重温几张翻卡，报告就会开始累积，不用急。",planStatus:"计划配速状态",multiHint:"多选：选所有正确选项",orderingHint:"排序：为每个选项选正确次序",scenario:"情境",footer:"续学桥是非官方个人学习工具，与 Microsoft、Cisco、AWS、Google、CompTIA 无隶属或认可关系，商标属其拥人。考试内容以官方考纲为准；准备度只作参考，不保证合格。全站无广告。"},
 en:{skip:"Skip to main content",appName:"CertPath Hub",tagline:"Keep learning, one certificate at a time",today:"Today",catalog:"Catalog",plan:"My Plan",practice:"Practice",coach:"AI Coach",settings:"Settings",simple:"Simple mode",advanced:"Advanced mode",switchAdvanced:"Switch to advanced",switchSimple:"Switch to simple",
 hello:"Hello",todayTask:"Today's task",noPlan:"No active plan yet. Pick a certificate, set an exam date and daily minutes, and we will pace it for you.",chooseCert:"Choose a certificate",streak:"Learning streak (days)",readiness:"Confidence readiness (reference)",readinessNote:"Calculated from mastery, mock scores and review completion. Reference only; no pass guarantee.",minutesToday:"Suggested minutes today",doneToday:"Today's task done",markDone:"Mark today done",alreadyDone:"Done for today. Rest is part of learning.",
-azTitle:"Microsoft AZ-802 Interactive Academy",azState:"In progress (exam first)",ccnaTitle:"Cisco CCNA Interactive Academy",ccnaState:"Not started (after AZ-802; no rush)",openPlatform:"Open platform",repoFallback:"GitHub repo (fallback)",linkNote:"Checked 2026-12-19: the AZ-802 public Pages site is live; the CCNA Pages link is not live yet (404, not public or still deploying) — use the repo fallback (sign-in required) or try again later. Progress is stored per device and never overwrites each other.",
+azTitle:"Microsoft AZ-802 Interactive Academy",azState:"In progress (exam first)",ccnaTitle:"Cisco CCNA Interactive Academy",ccnaState:"Not started (after AZ-802; no rush)",openPlatform:"Open platform",repoFallback:"GitHub repo (fallback)",linkNote:"Checked 2026-12-19: both the AZ-802 and CCNA public Pages sites are live. CCNA still starts after AZ-802; no rush. Progress is stored per device and never overwrites each other.",
 catalogIntro:"Official syllabi and official free learning paths only; exam dumps are strictly banned. Fees, languages and syllabus follow the official page. Verified:",search:"Search certificates (e.g. AI, CCNA, Azure)",all:"All",level:"Level",hours:"Estimated study hours",fee:"Exam fee",official:"Official exam page",freeLearn:"Official free learning",prereq:"Prerequisites",audience:"Who it suits",addPlan:"Add to my plan",inPlan:"In plan",retiredNote:"Note: AI-900 / AI-102 retired in June 2026, replaced by AI-901 / AI-103; this catalog uses the new codes. MS-900 is also retired and not recommended.",
 planIntro:"Pick a target certificate, exam date, daily minutes and your base. Pacing and milestones update instantly. If it is too tight we will honestly suggest more days or a new date — your call.",targetCert:"Target certificate",examDate:"Exam date",dailyMin:"Study minutes per day",base:"Current base",base0:"Beginner",base1:"Some knowledge",base2:"Hands-on experience",studyDays:"Study days per week",createPlan:"Create plan",myPlans:"My plans",pause:"Pause",resume:"Resume",remove:"Delete",daysLeft:"Days to exam",perDay:"Daily quota (minutes)",statusAhead:"Ahead",statusOn:"On track",statusBehind:"Push / consider more days",tooTight:"Too tight at the current pace: add daily minutes, start earlier, or move the exam date. Health first.",milestones:"Milestones",roadmap:"Suggested roadmap",roadmapText:"AZ-802 (hybrid Windows Server) → CCNA (networking) → AI-901 or AWS AI Practitioner (AI basics) → AI-103 / GH-300 (applied AI) → cloud or security depth as your job needs. Systems and networks first make AI certificates stick.",
-practiceIntro:"Lightweight generic exam engine: template-pack import, spaced flashcards, mistake book, timed mock. Questions are original samples or your imported pack — never real exam questions.",flashcards:"Flashcard review",flip:"Reveal answer",know:"Know it",dontKnow:"Not yet",dueCards:"Cards due today",noDue:"No cards due today.",mock:"Timed mock (original sample questions)",startMock:"Start mock",submitMock:"Submit and mark",score:"Score",mistakes:"Mistake book",noMistakes:"No mistakes yet. Keep going.",clearMistakes:"Clear mistakes",pack:"Template pack import / export",packNote:"A pack is JSON: {name, modules[], flashcards[{front,back}], questions[{q,options[],answer,explain}]}. Only import lawful original content; never dumps.",importPack:"Import pack",exportPack:"Export sample pack",timeLeft:"Time left",
+practiceIntro:"Lightweight generic exam engine: template-pack import, spaced flashcards, mistake book, timed mock. Questions are original samples or your imported pack — never real exam questions.",flashcards:"Flashcard review",flip:"Reveal answer",know:"Know it",dontKnow:"Not yet",dueCards:"Cards due today",noDue:"No cards due today.",mock:"Timed mock (original sample questions)",startMock:"Start mock",submitMock:"Submit and mark",score:"Score",mistakes:"Mistake book",noMistakes:"No mistakes yet. Keep going.",clearMistakes:"Clear mistakes",pack:"Template pack import / export",packNote:"Supports CertAnvil schema 1.0/1.1 packs and the legacy JSON format. Only import lawful original content; never dumps.",importPack:"Import pack",exportPack:"Export sample pack",timeLeft:"Time left",
 coachIntro:"Works without a key: the on-device rule coach uses your plan, mistakes and pacing. Add your own AI Agent keys (max 5) only if you want; free / local first.",localCoach:"On-device coach advice",askCoach:"Ask the coach (on-device rules)",coachPlaceholder:"e.g. How should I study? / Too many mistakes?",send:"Send",aiKeys:"AI Agent keys (advanced)",aiNote:"Keys stay on your device, never upload to a backend, are excluded from backups, and usage is at your cost. Free no-card tiers first; paid options are labelled; when quota runs out it falls back on-device with no paid upsell. For sensitive content prefer a local agent (fully on-device).",provider:"Provider",apiKey:"API Key",baseUrl:"Base URL",model:"Model",testConn:"Test connection",saveSlot:"Save slot",detect:"Paste a key to guess provider",previewSend:"Content is previewed for your confirmation before sending to cloud AI.",confirmSend:"Confirm and send to AI",cancel:"Cancel",
 settingsTitle:"Personalisation & accessibility",displayName:"Display name",fontSize:"Font size",normal:"Standard",large:"Large",xlarge:"Extra large",theme:"Theme",themeAuto:"System",themeLight:"Light",themeDark:"Dark",contrast:"High contrast",reduceMotion:"Reduce motion",lowStim:"Low-stimulation mode",readAloud:"Read key points aloud",startPage:"Open first",reminder:"Daily reminder time (stored on device only, no push)",audienceMode:"User mode",audAdult:"Adult",audTeen:"Teen",audSenior:"Senior",audSEN:"SEN easy-read",audChild:"Child (with parent)",childNote:"Child mode hides AI keys and purchase links; parent/teacher supervision recommended; no child personal data collected.",
 syncTitle:"Backup & sync",exportBackup:"Export backup JSON (keys excluded)",importBackup:"Import backup JSON",syncNote:"Google Drive / OneDrive: sync the backup file with your own account. Option 1 (manual, most reliable): export JSON, upload it yourself, download and import when needed. Option 2 (advanced guide): bring your own OAuth Client ID with least privilege (Drive: only files this app creates; OneDrive: app folder only); step-by-step below. No passwords collected; sync files contain no keys. Without cloud, on-device features stay complete.",pwaTitle:"Install as an app (PWA)",pwaNote:"iPhone/iPad: Safari Share → Add to Home Screen. Android/desktop Chrome: Install app. First open needs network — not 100% offline; afterwards common pages open offline, external official links still need network.",
-saved:"Saved",added:"Added to plan",removed:"Deleted",imported:"Import succeeded",importFail:"Import failed. Check the file format.",connOk:"Connection OK",connFail:"Connection failed (key, network or CORS); on-device features unaffected.",noKey:"No key set; using on-device coach.",feeOfficial:"See official page (by region)",langOfficial:"See official page",verifiedOn:"Verified",sampleQ:"Original sample question",explain:"Explanation",correct:"Correct",wrong:"Wrong",nextReview:"Next review",days:"days",hoursUnit:"hours",minUnit:"minutes",progress:"Progress",complete:"Complete",notStarted:"Not started",paused:"Paused",active:"Active",footer:"CertPath Hub is an unofficial personal learning tool, not affiliated with or endorsed by Microsoft, Cisco, AWS, Google or CompTIA; trademarks belong to their owners. Syllabus follows official pages; readiness is reference only, no pass guarantee. No ads anywhere."}};
+saved:"Saved",added:"Added to plan",removed:"Deleted",imported:"Import succeeded",importFail:"Import failed. Check the file format.",connOk:"Connection OK",connFail:"Connection failed (key, network or CORS); on-device features unaffected.",noKey:"No key set; using on-device coach.",feeOfficial:"See official page (by region)",langOfficial:"See official page",verifiedOn:"Verified",sampleQ:"Original sample question",explain:"Explanation",correct:"Correct",wrong:"Wrong",nextReview:"Next review",days:"days",hoursUnit:"hours",minUnit:"minutes",progress:"Progress",complete:"Complete",notStarted:"Not started",paused:"Paused",active:"Active",report:"Weekly",weeklyReport:"Weekly learning report",weeklyIntro:"Generated from on-device records only; nothing is uploaded.",weekMinutes:"Study minutes this week",weekDays:"Study days this week",weekReviews:"Flashcard reviews this week",weekCleared:"Mistakes cleared this week",weekMocks:"Mock exams this week",mockAvg:"Mock average",readinessChange:"Readiness change",noHistory:"Not enough history snapshots yet; trends start recording this week.",historyNote:"A readiness snapshot is saved on study days; later reports will show the change.",copyReport:"Copy report",downloadReport:"Download Markdown",copied:"Copied",calendar:"Study calendar (last 28 days)",calendarNote:"Darker means more study minutes that day. Days without records stay blank — no invented numbers.",packLibrary:"CertAnvil pack library",packLibraryIntro:"These 12 packs come from the CertAnvil Studio pack catalog (counts taken from the actual pack files). The CertAnvil site is not public yet, so no link is given; export a .pack.json from CertAnvil and import it below.",modulesUnit:"modules",questionsUnit:"questions",cardsUnit:"cards",importGuide:"Import guide: choose a .pack.json exported from CertAnvil → schema is validated → modules, flashcards and all five question types are mapped → an import summary lists any unmapped fields.",ignoredFields:"Unmapped fields (ignored; flashcards/questions unaffected)",importedSummary:"Import summary",exportCertAnvil:"Export CertAnvil-format pack",anki:"Anki export / import",ankiIntro:"The exported TSV imports directly via Anki's Import File; Anki-exported TSV (front/back/tags) can also be imported.",deckName:"Deck name",tags:"Tags (space separated)",includeMistakes:"Include mistakes as cards",exportAnki:"Export Anki TSV",importAnki:"Import Anki TSV",thisWeek:"This week",viewReport:"View weekly report",emptyWeek:"No study records this week yet. Finish today's task or review a few cards and the report will build up — no rush.",planStatus:"Plan pacing status",multiHint:"Multiple choice: select all correct options",orderingHint:"Ordering: choose the correct position for each option",scenario:"Scenario",footer:"CertPath Hub is an unofficial personal learning tool, not affiliated with or endorsed by Microsoft, Cisco, AWS, Google or CompTIA; trademarks belong to their owners. Syllabus follows official pages; readiness is reference only, no pass guarantee. No ads anywhere."}};
 const CATS=["Microsoft","Cisco","AI","AWS","Google","CompTIA"];
 const CERTS=[
 {id:"az802",code:"AZ-802",name:"Windows Server Administrator",cat:"Microsoft",level:3,hours:90,fee:"",official:"https://learn.microsoft.com/en-us/credentials/certifications/exams/az-802/",learn:"https://learn.microsoft.com/en-us/training/browse/?products=windows-server",desc:{"zh-Hant":"混合 Windows Server 管理：AD DS、儲存、監控、高可用。Kenny 進行中。","zh-Hans":"混合 Windows Server 管理：AD DS、储存、监控、高可用。进行中。",en:"Hybrid Windows Server administration: AD DS, storage, monitoring, HA. In progress."},pre:{"zh-Hant":"Windows Server 基礎、網絡概念","zh-Hans":"Windows Server 基础、网络概念",en:"Windows Server basics, networking"},aud:{"zh-Hant":"系統管理員","zh-Hans":"系统管理员",en:"System administrators"}},
@@ -159,6 +167,7 @@ questions:[
 {q:"最小權限原則嘅目的係？",options:["加快登入","減少攻擊面","增加管理員","免密碼"],answer:1,explain:"權限越少，被入侵時損害越細。"},
 {q:"VLAN 主要隔離咩？",options:["電源","廣播域","互聯網","DNS"],answer:1,explain:"每個 VLAN 係獨立廣播域。"},
 {q:"負責任 AI 邊項正確？",options:["唔使透明","要公平同問責","私隱唔重要","唔使測試"],answer:1,explain:"公平、透明、問責都係核心原則。"}]};
+const PACK_LIBRARY=[{"id": "az900-demo", "name": "Microsoft Certified: Azure Fundamentals (AZ-900)", "modules": 3, "questions": 8, "cards": 6}, {"id": "azure-ai-demo", "name": "Microsoft Certified: Azure AI Fundamentals (AI-901)", "modules": 4, "questions": 8, "cards": 6}, {"id": "az802-demo", "name": "Exam AZ-802: Administering Windows Server", "modules": 10, "questions": 20, "cards": 12}, {"id": "ccna-demo", "name": "Cisco Certified Network Associate (CCNA) 200-301 v1.1", "modules": 6, "questions": 13, "cards": 8}, {"id": "aws-aif-demo", "name": "AWS Certified AI Practitioner (AIF-C01)", "modules": 5, "questions": 10, "cards": 6}, {"id": "aws-clf-demo", "name": "AWS Certified Cloud Practitioner", "modules": 4, "questions": 8, "cards": 8}, {"id": "google-genai-demo", "name": "Google Cloud Generative AI Leader", "modules": 4, "questions": 8, "cards": 6}, {"id": "google-cdl-demo", "name": "Google Cloud Digital Leader", "modules": 6, "questions": 12, "cards": 6}, {"id": "comptia-security-demo", "name": "CompTIA Security+", "modules": 4, "questions": 8, "cards": 8}, {"id": "comptia-network-demo", "name": "CompTIA Network+", "modules": 4, "questions": 8, "cards": 8}, {"id": "itil4-demo", "name": "ITIL 4 Foundation", "modules": 4, "questions": 8, "cards": 8}, {"id": "blank-template", "name": "空白通用範本 Blank template", "modules": 1, "questions": 1, "cards": 1}];
 const PROVIDERS=[
 {id:"ollama",name:"Ollama（本地，免費）",base:"http://localhost:11434/v1",model:"llama3.1",free:true,local:true,note:"完全本機唔上傳；需自行下載模型（數 GB），硬件要求按模型大小。"},
 {id:"lmstudio",name:"LM Studio（本地，免費）",base:"http://localhost:1234/v1",model:"local-model",free:true,local:true,note:"完全本機唔上傳；圖形介面易用，模型數 GB。"},
@@ -176,8 +185,14 @@ const addDays=(d,n)=>{const x=new Date(d+"T00:00:00");x.setDate(x.getDate()+n);r
 const diffDays=(a,b)=>Math.round((new Date(b+"T00:00:00")-new Date(a+"T00:00:00"))/864e5);
 let S;
 function defaults(){return{settings:{lang:"zh-Hant",mode:"simple",name:"",font:"normal",theme:"auto",contrast:false,reduceMotion:false,lowStim:false,startPage:"today",reminder:"08:30",audience:"adult",dailyMin:60},
-plans:[],doneDates:[],cardState:{},mistakes:[],mockResults:[],packs:[],aiSlots:[],catFilter:"all",catSearch:""}}
-function load(){try{S=Object.assign(defaults(),JSON.parse(localStorage.getItem("certpath-hub-v1")||"{}"));S.settings=Object.assign(defaults().settings,S.settings)}catch(e){S=defaults()}}
+plans:[],doneDates:[],cardState:{},mistakes:[],mockResults:[],packs:[],aiSlots:[],catFilter:"all",catSearch:"",dailyLog:{},snapshots:[],stateVersion:2}}
+function migrateState(raw){
+ const base=defaults();const out=Object.assign(base,raw&&typeof raw==="object"?raw:{});
+ out.settings=Object.assign(defaults().settings,(raw&&raw.settings)||{});
+ ["plans","doneDates","mistakes","mockResults","packs","aiSlots","snapshots"].forEach(k=>{if(!Array.isArray(out[k]))out[k]=[]});
+ ["cardState","dailyLog"].forEach(k=>{if(!out[k]||typeof out[k]!=="object"||Array.isArray(out[k]))out[k]={}});
+ out.stateVersion=2;return out}
+function load(){try{S=migrateState(JSON.parse(localStorage.getItem("certpath-hub-v1")||"{}"))}catch(e){S=defaults()}}
 function save(){try{localStorage.setItem("certpath-hub-v1",JSON.stringify(S))}catch(e){}}
 const t=k=>(I18N[S.settings.lang]&&I18N[S.settings.lang][k])||I18N["zh-Hant"][k]||k;
 const certById=id=>CERTS.find(c=>c.id===id);
@@ -211,8 +226,114 @@ function allQuestions(){let q=[...SAMPLE_PACK.questions];S.packs.forEach(p=>q=q.
 const cardKey=(c,i)=>i+":"+c.front.slice(0,40);
 function exportData(){const copy=JSON.parse(JSON.stringify(S));copy.aiSlots=(copy.aiSlots||[]).map(s=>({provider:s.provider,base:s.base,model:s.model}));return copy}
 function guessProvider(key){key=String(key||"").trim();if(key.startsWith("gsk_"))return"groq";if(key.startsWith("sk-or-"))return"openrouter";if(key.startsWith("AIza"))return"gemini";if(key.startsWith("sk-"))return"openai";return"custom"}
+
+function logActivity(minutes,kind,value){
+ const d=todayStr();const log=S.dailyLog[d]||{minutes:0,reviews:0,cleared:0,mocks:[]};
+ if(minutes>0){log.minutes+=minutes;if(!S.doneDates.includes(d))S.doneDates.push(d)}
+ if(kind==="review")log.reviews++;
+ if(kind==="cleared")log.cleared+=value||0;
+ if(kind==="mock")log.mocks.push(value);
+ S.dailyLog[d]=log;
+ const snap={date:d,readiness:readiness()};
+ const i=S.snapshots.findIndex(x=>x.date===d);
+ if(i>=0)S.snapshots[i]=snap;else S.snapshots.push(snap);
+ S.snapshots=S.snapshots.slice(-180);
+}
+function weekStart(now){const d=new Date(now+"T00:00:00");const dow=(d.getDay()+6)%7;return addDays(now,-dow)}
+function weeklyReport(now){
+ const start=weekStart(now);let minutes=0,days=0,reviews=0,cleared=0;const mocks=[];
+ for(let i=0;i<7;i++){const log=S.dailyLog[addDays(start,i)];if(!log)continue;
+  minutes+=log.minutes||0;reviews+=log.reviews||0;cleared+=log.cleared||0;
+  if((log.minutes||0)>0||(log.reviews||0)>0)days++;(log.mocks||[]).forEach(m=>mocks.push(m))}
+ const past=[...S.snapshots].filter(x=>x.date<start).sort((a,b)=>a.date<b.date?-1:1);
+ const base=past.length?past[past.length-1]:null;
+ const nowR=readiness();
+ const plans=S.plans.filter(p=>!p.paused).map(p=>{const c=planCalc(p,now);return{code:certById(p.certId)?.code||p.certId,status:c?c.status:"on",perDay:c?c.perDay:0,daysLeft:c?c.daysLeft:0}});
+ return{start,minutes,days,reviews,cleared,mockCount:mocks.length,
+  mockAvg:mocks.length?Math.round(mocks.reduce((a,b)=>a+b,0)/mocks.length):null,
+  readiness:nowR,readinessChange:base?nowR-base.readiness:null,hasHistory:!!base,
+  streak:streak(),plans,hasData:minutes>0||reviews>0||mocks.length>0||cleared>0};
+}
+function weeklyReportMarkdown(now){
+ const r=weeklyReport(now);
+ const lines=["# "+t("weeklyReport")+"（"+r.start+"）","",
+  "- "+t("weekMinutes")+"："+r.minutes,"- "+t("weekDays")+"："+r.days,
+  "- "+t("streak")+"："+r.streak,"- "+t("weekReviews")+"："+r.reviews,
+  "- "+t("weekCleared")+"："+r.cleared,
+  "- "+t("weekMocks")+"："+r.mockCount+(r.mockAvg===null?"":"（"+t("mockAvg")+" "+r.mockAvg+"%）"),
+  "- "+t("readiness")+"："+r.readiness+"%"+(r.hasHistory?"（"+t("readinessChange")+" "+(r.readinessChange>=0?"+":"")+r.readinessChange+"）":"（"+t("noHistory")+"）"),
+  "","## "+t("planStatus")];
+ if(r.plans.length)r.plans.forEach(p=>lines.push("- "+p.code+"："+p.status+"，"+t("perDay")+" "+p.perDay+"，"+t("daysLeft")+" "+p.daysLeft));
+ else lines.push("- "+t("noPlan"));
+ lines.push("","CertPath Hub v"+VERSION);
+ return lines.join("\n");
+}
+function ankiEscape(x){return String(x??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/\t/g," ").replace(/\r?\n/g,"<br>")}
+function ankiExport(cards,deck,tags,includeMistakes){
+ const rows=[...cards];
+ if(includeMistakes)S.mistakes.forEach(m=>rows.push({front:m.q,back:m.explain||""}));
+ const head=["#separator:tab","#html:true","#tags column:3","#deck column:4"];
+ const body=rows.map(c=>[ankiEscape(c.front),ankiEscape(c.back),String(tags||"certpath").replace(/\t/g," "),String(deck||"CertPath Hub").replace(/\t/g," ")].join("\t"));
+ return head.concat(body).join("\n")+"\n";
+}
+function parseAnkiTsv(text){
+ const cards=[];
+ String(text||"").split(/\r?\n/).forEach(line=>{
+  if(!line.trim()||line.startsWith("#"))return;
+  const cols=line.split("\t");if(cols.length<2)return;
+  const clean=x=>x.replace(/<br\s*\/?>/gi,"\n").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&amp;/g,"&").trim();
+  cards.push({front:clean(cols[0]),back:clean(cols[1])});
+ });
+ return cards;
+}
+function normalizeQuestion(q,moduleTitle){
+ const type=["single","multi","yesno","case","ordering"].includes(q.type)?q.type:"single";
+ const layers=q.explanationLayers?Object.values(q.explanationLayers).filter(Boolean).join(" "):"";
+ return{id:q.id||"",q:String(q.q||""),options:(q.options||[]).map(String),answer:q.answer,
+  explain:String(q.explain||layers||""),type,scenario:q.scenario?String(q.scenario):"",
+  hint:q.hint?String(q.hint):"",module:moduleTitle||""};
+}
+function normalizePack(data){
+ if(!data||typeof data!=="object")throw new Error("bad pack");
+ if(!data.schemaVersion){
+  if(!data.flashcards&&!data.questions)throw new Error("bad pack");
+  return{name:String(data.name||"Pack"),id:"",source:"legacy",schemaVersion:"",
+   modules:(data.modules||[]).map(m=>String(m.title||m)),flashcards:data.flashcards||[],
+   questions:(data.questions||[]).map(q=>normalizeQuestion(q,"")),examFormat:null,mockExams:[],ignored:[]};
+ }
+ const major=parseInt(String(data.schemaVersion).split(".")[0],10);
+ if(major!==1)throw new Error("unsupported schemaVersion "+data.schemaVersion);
+ if(!data.id||!data.name||!data.certification||!data.certification.name||!Array.isArray(data.modules)||!data.modules.length)
+  throw new Error("missing required pack fields");
+ const ignored=[];const cards=[];const questions=[];const seenQ=new Set();const seenC=new Set();
+ const addCard=(front,back)=>{const k=front+"|"+back;if(front&&!seenC.has(k)){seenC.add(k);cards.push({front:String(front),back:String(back||"")})}};
+ data.modules.forEach(m=>{
+  (m.cards||[]).forEach(c=>addCard(c.front,c.back));
+  (m.terms||[]).forEach(term=>addCard(term.en||term.zh,(term.zh||"")+(term.note?" — "+term.note:"")));
+  const qs=[...(m.questions||[]),...(((m.tabs||{}).quiz||{}).questions||[])];
+  qs.forEach(q=>{const key=q.id||q.q;if(seenQ.has(key))return;seenQ.add(key);
+   const nq=normalizeQuestion(q,m.title);
+   if(nq.options.length>=2)questions.push(nq)});
+  ["theory","videos","lab","caseStudy"].forEach(k=>{if(m[k]&&(Array.isArray(m[k])?m[k].length:m[k]))ignored.push("modules."+k)});
+  if(m.tabs)["theory","video","lab","hkCase"].forEach(k=>{if(m.tabs[k])ignored.push("modules.tabs."+k)});
+ });
+ (data.flashcards||[]).forEach(c=>addCard(c.front,c.back));
+ if(data.toolbox)ignored.push("toolbox");
+ if(data.resources&&data.resources.length)ignored.push("resources");
+ return{name:String(data.name),id:String(data.id),source:"certanvil",schemaVersion:String(data.schemaVersion),
+  certification:data.certification,modules:data.modules.map(m=>String(m.title)),
+  flashcards:cards,questions,examFormat:data.examFormat||null,
+  mockExams:data.mockExams||[],ignored:[...new Set(ignored)]};
+}
+function toCertAnvilPack(){
+ return{schemaVersion:"1.1",id:"certpath-export",name:"續學橋 CertPath Hub 匯出範本包",
+  certification:{name:"Custom study pack"},estimatedHours:0,tags:["certpath"],
+  modules:[{id:"main",title:"主要內容 Main",questions:allQuestions().map((q,i)=>({id:"q"+(i+1),q:q.q,options:q.options,answer:q.answer,explain:q.explain||"",type:q.type||"single"})),
+   cards:allCards()}],
+  flashcards:allCards(),mockExams:[{id:"mock-1",title:"模擬考一",count:10,noReturn:false}]};
+}
 /* ---- shell ---- */
-const VIEWS=["today","catalog","plan","practice","coach","settings"];
+const VIEWS=["today","catalog","plan","practice","report","coach","settings"];
 let currentView="today";
 function applySettings(){
  const st=S.settings;document.documentElement.lang=st.lang;
@@ -228,7 +349,7 @@ function applySettings(){
  $$("[data-view]").forEach(b=>b.onclick=()=>show(b.dataset.view));
 }
 function show(v){currentView=v;VIEWS.forEach(x=>$("#view-"+x).classList.toggle("active",x===v));applySettings();render(v);window.scrollTo({top:0})}
-function render(v){({today:renderToday,catalog:renderCatalog,plan:renderPlan,practice:renderPractice,coach:renderCoach,settings:renderSettings}[v]||renderToday)()}
+function render(v){({today:renderToday,catalog:renderCatalog,plan:renderPlan,practice:renderPractice,report:renderReport,coach:renderCoach,settings:renderSettings}[v]||renderToday)()}
 function planCard(plan){
  const c=certById(plan.certId),calc=planCalc(plan,todayStr());if(!c||!calc)return"";
  const stTxt=calc.status==="ahead"?t("statusAhead"):calc.status==="on"?t("statusOn"):t("statusBehind");
@@ -245,7 +366,7 @@ function planCard(plan){
 }
 function bindPlanButtons(root){root.querySelectorAll("[data-act]").forEach(b=>b.onclick=()=>{
  const p=S.plans.find(x=>x.id===b.dataset.id);if(!p)return;
- if(b.dataset.act==="log30"){p.doneMin=(p.doneMin||0)+30;if(!S.doneDates.includes(todayStr()))S.doneDates.push(todayStr())}
+ if(b.dataset.act==="log30"){p.doneMin=(p.doneMin||0)+30;logActivity(30)}
  if(b.dataset.act==="pause")p.paused=!p.paused;
  if(b.dataset.act==="del")S.plans=S.plans.filter(x=>x.id!==p.id);
  save();render(currentView);toast(t("saved"));})}
@@ -270,10 +391,14 @@ function renderToday(){
  <div class="card"><h3>${t("ccnaTitle")}</h3><p><span class="pill warn">${t("ccnaState")}</span></p>
  <div class="row"><a class="btn" href="${CCNA_URL}" target="_blank" rel="noopener">${t("openPlatform")}</a><a class="btn secondary" href="${CCNA_REPO}" target="_blank" rel="noopener">${t("repoFallback")}</a></div></div>
  </div>
+ <div class="card"><div class="row"><h3 style="margin:0">${t("thisWeek")}</h3><span class="spacer"></span>
+ <button class="btn secondary" id="goReport">${t("viewReport")}</button></div>
+ <p>${t("weekMinutes")}：<strong>${weeklyReport(todayStr()).minutes}</strong> · ${t("weekDays")}：<strong>${weeklyReport(todayStr()).days}</strong> · ${t("weekReviews")}：<strong>${weeklyReport(todayStr()).reviews}</strong></p></div>
  <div class="notice">${t("linkNote")}</div>
  ${active.map(planCard).join("")}
- <p class="small muted">${t("footer")}</p>`;
- const db=$("#doneBtn");if(db)db.onclick=()=>{if(!S.doneDates.includes(todayStr()))S.doneDates.push(todayStr());
+ <p class="small muted">${t("footer")} v${VERSION}</p>`;
+ const gr=$("#goReport");if(gr)gr.onclick=()=>show("report");
+ const db=$("#doneBtn");if(db)db.onclick=()=>{logActivity(calc.perDay);
    if(first)first.doneMin=(first.doneMin||0)+calc.perDay;save();renderToday();toast(t("doneToday"))};
  const gc=$("#goCatalog");if(gc)gc.onclick=()=>show("catalog");
  bindPlanButtons($("#view-today"));
@@ -317,7 +442,7 @@ function renderPlan(){
   S.pendingCert=null;save();renderPlan();toast(t("added"))};
  bindPlanButtons($("#view-plan"));
 }
-let flashIdx=0,flashFlipped=false,mockState=null,mockTimer=null;
+let flashIdx=0,flashFlipped=false,mockState=null,mockTimer=null,lastPackSummary="";
 function renderPractice(){
  const cards=allCards();
  const dueIdx=cards.map((c,i)=>i).filter(i=>{const st=S.cardState[cardKey(cards[i],i)];return !st||st.due<=todayStr()});
@@ -338,32 +463,76 @@ function renderPractice(){
  <div class="card"><h3>${t("mistakes")}（${S.mistakes.length}）</h3>
  ${S.mistakes.length?S.mistakes.map(m=>`<details><summary>${esc(m.q)}</summary><p>${t("explain")}：${esc(m.explain||"")}</p><p class="small muted">${esc(m.date||"")}</p></details>`).join("")+`<button class="btn danger" id="clearMistakes">${t("clearMistakes")}</button>`:`<p>${t("noMistakes")}</p>`}
  </div>
+ <div class="card"><h3>${t("packLibrary")}</h3><p class="small muted">${t("packLibraryIntro")}</p>
+ <div style="overflow-x:auto"><table><tr><th>ID</th><th>${t("catalog")}</th><th>${t("modulesUnit")}</th><th>${t("questionsUnit")}</th><th>${t("cardsUnit")}</th></tr>
+ ${PACK_LIBRARY.map(p=>`<tr><td>${esc(p.id)}</td><td>${esc(p.name)}</td><td>${p.modules}</td><td>${p.questions}</td><td>${p.cards}</td></tr>`).join("")}</table></div></div>
  <div class="card adv-only"><h3>${t("pack")}</h3><p class="small muted">${t("packNote")}</p>
+ <p class="small muted">${t("importGuide")}</p>
  <div class="row"><label class="btn secondary" style="margin:0">${t("importPack")}<input id="packFile" type="file" accept=".json,application/json" hidden></label>
- <button class="btn ghost" id="exportPack">${t("exportPack")}</button></div>
- <p class="small muted">${S.packs.map(p=>esc(p.name)).join("、")}</p></div>`;
+ <button class="btn ghost" id="exportPack">${t("exportPack")}</button>
+ <button class="btn ghost" id="exportCertAnvil">${t("exportCertAnvil")}</button></div>
+ <div id="packResult" aria-live="polite">${lastPackSummary?`<div class="notice">${esc(lastPackSummary)}</div>`:""}</div>
+ <p class="small muted">${S.packs.map(p=>esc(p.name)).join("、")}</p></div>
+ <div class="card"><h3>${t("anki")}</h3><p class="small muted">${t("ankiIntro")}</p>
+ <label for="ankiDeck">${t("deckName")}</label><input id="ankiDeck" value="CertPath Hub">
+ <label for="ankiTags">${t("tags")}</label><input id="ankiTags" value="certpath">
+ <div class="checkrow"><input type="checkbox" id="ankiMistakes" checked><label for="ankiMistakes">${t("includeMistakes")}</label></div>
+ <div class="row"><button class="btn secondary" id="exportAnki">${t("exportAnki")}</button>
+ <label class="btn ghost" style="margin:0">${t("importAnki")}<input id="ankiFile" type="file" accept=".tsv,.txt,.csv,text/tab-separated-values" hidden></label></div></div>`;
  const flip=$("#flipBtn");if(flip)flip.onclick=()=>{flashFlipped=true;renderPractice()};
  const grade=know=>{const i=dueIdx[flashIdx],key=cardKey(cards[i],i),st=S.cardState[key]||{level:0};
    const nx=nextInterval(st.level,know);S.cardState[key]={level:nx.level,due:addDays(todayStr(),nx.days)};
-   flashFlipped=false;save();renderPractice();toast(t("nextReview")+"："+nx.days+" "+t("days"))};
+   flashFlipped=false;logActivity(0,"review");save();renderPractice();toast(t("nextReview")+"："+nx.days+" "+t("days"))};
  const kb=$("#knowBtn");if(kb)kb.onclick=()=>grade(true);
  const db=$("#dontBtn");if(db)db.onclick=()=>grade(false);
  const sb=$("#speakBtn");if(sb)sb.onclick=()=>speak(cur.front+(flashFlipped?"。"+cur.back:""));
  const sm=$("#startMock");if(sm)sm.onclick=startMock;
  bindMock();
- const cm=$("#clearMistakes");if(cm)cm.onclick=()=>{S.mistakes=[];save();renderPractice()};
+ const cm=$("#clearMistakes");if(cm)cm.onclick=()=>{logActivity(0,"cleared",S.mistakes.length);S.mistakes=[];save();renderPractice()};
  const pf=$("#packFile");if(pf)pf.onchange=()=>readJsonFile(pf.files[0],data=>{
-   if(!data||(!data.flashcards&&!data.questions))throw new Error("bad pack");
-   S.packs.push({name:String(data.name||"Pack"),modules:data.modules||[],flashcards:data.flashcards||[],questions:data.questions||[]});
+   const pack=normalizePack(data);
+   S.packs.push(pack);
+   lastPackSummary=t("importedSummary")+"："+pack.name+" · "+pack.modules.length+" "+t("modulesUnit")+" · "
+    +pack.questions.length+" "+t("questionsUnit")+" · "+pack.flashcards.length+" "+t("cardsUnit")
+    +(pack.ignored.length?" · "+t("ignoredFields")+"："+pack.ignored.join(", "):"");
    save();renderPractice();toast(t("imported"))});
  const ep=$("#exportPack");if(ep)ep.onclick=()=>download("certpath-sample-pack.json",JSON.stringify(SAMPLE_PACK,null,2));
+ const ec=$("#exportCertAnvil");if(ec)ec.onclick=()=>download("certpath-export.pack.json",JSON.stringify(toCertAnvilPack(),null,2));
+ const ea=$("#exportAnki");if(ea)ea.onclick=()=>download("certpath-anki.tsv",
+   ankiExport(allCards(),$("#ankiDeck").value,$("#ankiTags").value,$("#ankiMistakes").checked),"text/tab-separated-values");
+ const af=$("#ankiFile");if(af)af.onchange=()=>{const f=af.files[0];if(!f)return;const r=new FileReader();
+  r.onload=()=>{const cards=parseAnkiTsv(r.result);if(!cards.length){toast(t("importFail"));return}
+   S.packs.push({name:"Anki: "+f.name,modules:[],flashcards:cards,questions:[],source:"anki",ignored:[]});
+   save();renderPractice();toast(t("imported")+" "+cards.length)};r.readAsText(f)};
 }
 function mockHtml(){
  const qs=mockState.qs;
  return`<p><strong>${t("timeLeft")}：<span id="mockClock">${Math.floor(mockState.left/60)}:${String(mockState.left%60).padStart(2,"0")}</span></strong> · ${t("sampleQ")}</p>
- ${qs.map((q,qi)=>`<fieldset style="border:1px solid var(--line);border-radius:16px;padding:16px;margin:14px 0"><legend><strong>${qi+1}. ${esc(q.q)}</strong></legend>
- ${q.options.map((o,oi)=>`<div class="checkrow"><input type="radio" name="mq${qi}" id="mq${qi}-${oi}" value="${oi}"><label for="mq${qi}-${oi}">${esc(o)}</label></div>`).join("")}
+ ${qs.map((q,qi)=>`<fieldset style="border:1px solid var(--line);border-radius:16px;padding:16px;margin:14px 0">
+ <legend><strong>${qi+1}. ${esc(q.q)}</strong></legend>
+ ${q.scenario?`<p class="notice"><strong>${t("scenario")}：</strong>${esc(q.scenario)}</p>`:""}
+ ${q.type==="multi"?`<p class="small muted">${t("multiHint")}</p>`:""}
+ ${q.type==="ordering"?`<p class="small muted">${t("orderingHint")}</p>`:""}
+ ${q.options.map((o,oi)=>{
+   if(q.type==="ordering")return`<div class="checkrow"><select name="mq${qi}-${oi}" aria-label="${esc(o)}" style="width:auto;min-width:90px">
+     <option value="">–</option>${q.options.map((_,pi)=>`<option value="${pi}">${pi+1}</option>`).join("")}</select><label>${esc(o)}</label></div>`;
+   const inputType=q.type==="multi"?"checkbox":"radio";
+   return`<div class="checkrow"><input type="${inputType}" name="mq${qi}" id="mq${qi}-${oi}" value="${oi}"><label for="mq${qi}-${oi}">${esc(o)}</label></div>`}).join("")}
  </fieldset>`).join("")}<button class="btn" id="submitMock">${t("submitMock")}</button><div id="mockResult"></div>`;
+}
+function mockAnswerOk(q,qi){
+ if(q.type==="multi"){
+  const picked=$$('input[name="mq'+qi+'"]:checked').map(x=>+x.value).sort((a,b)=>a-b);
+  const want=[...(Array.isArray(q.answer)?q.answer:[q.answer])].sort((a,b)=>a-b);
+  return JSON.stringify(picked)===JSON.stringify(want);
+ }
+ if(q.type==="ordering"){
+  const seq=q.options.map((_,oi)=>{const el=document.querySelector('select[name="mq'+qi+'-'+oi+'"]');return el&&el.value!==""?+el.value:-1});
+  const order=seq.map((pos,oi)=>[pos,oi]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+  return !seq.includes(-1)&&JSON.stringify(order)===JSON.stringify(q.answer);
+ }
+ const sel=document.querySelector('input[name="mq'+qi+'"]:checked');
+ return !!sel&&+sel.value===q.answer;
 }
 function startMock(){
  const qs=allQuestions().slice(0,10);
@@ -378,12 +547,11 @@ function startMock(){
 function bindMock(){const b=$("#submitMock");if(b)b.onclick=()=>{clearInterval(mockTimer);submitMock()}}
 function submitMock(){
  if(!mockState)return;let correct=0;const lines=[];
- mockState.qs.forEach((q,qi)=>{const sel=document.querySelector(`input[name="mq${qi}"]:checked`);
-  const ok=sel&&+sel.value===q.answer;if(ok)correct++;
+ mockState.qs.forEach((q,qi)=>{const ok=mockAnswerOk(q,qi);if(ok)correct++;
   else if(!S.mistakes.some(m=>m.q===q.q))S.mistakes.push({q:q.q,explain:q.explain,date:todayStr()});
   lines.push(`<p>${ok?"✅ "+t("correct"):"❌ "+t("wrong")} ${qi+1}. ${esc(q.q)}<br><span class="muted">${t("explain")}：${esc(q.explain||"")}</span></p>`)});
  const pct=Math.round(correct/mockState.qs.length*100);
- S.mockResults.push({pct,date:todayStr()});save();
+ S.mockResults.push({pct,date:todayStr()});logActivity(0,"mock",pct);save();
  const area=$("#mockArea");mockState=null;
  if(area)area.innerHTML=`<p class="big-num">${pct}%</p><p>${t("score")} ${correct}/${lines.length}</p>${lines.join("")}
  <button class="btn" onclick="renderPractice()">${t("startMock")}</button>`;
@@ -399,6 +567,41 @@ function localAdvice(){
  if(due)out.push(`${t("dueCards")} ${due}，用 5 分鐘清咗佢。`);
  out.push(`${t("readiness")} ${readiness()}%。${t("readinessNote")}`);
  return out;
+}
+
+function renderReport(){
+ const now=todayStr();const r=weeklyReport(now);
+ const days7=[...Array(7)].map((_,i)=>addDays(r.start,i));
+ const mins=days7.map(d=>(S.dailyLog[d]||{}).minutes||0);
+ const maxMin=Math.max(30,...mins);
+ const heat=[...Array(28)].map((_,i)=>addDays(now,i-27));
+ $("#view-report").innerHTML=`<div class="card"><h2>${t("weeklyReport")}</h2><p class="muted">${t("weeklyIntro")}</p>
+ ${r.hasData?"":`<div class="notice">${t("emptyWeek")}</div>`}
+ <div class="grid">
+ <div><div class="big-num">${r.minutes}</div><div class="muted">${t("weekMinutes")}</div></div>
+ <div><div class="big-num">${r.days}</div><div class="muted">${t("weekDays")}</div></div>
+ <div><div class="big-num">${r.streak}</div><div class="muted">${t("streak")}</div></div>
+ <div><div class="big-num">${r.readiness}%</div><div class="muted">${t("readiness")}</div>
+ <p class="small muted">${r.hasHistory?t("readinessChange")+" "+(r.readinessChange>=0?"+":"")+r.readinessChange:t("noHistory")}</p></div>
+ </div>
+ <div class="bars" role="img" aria-label="${t("weekMinutes")}">${days7.map((d,i)=>`<figure><i style="height:${Math.round(mins[i]/maxMin*110)+4}px"></i><figcaption>${d.slice(5)}<br>${mins[i]}</figcaption></figure>`).join("")}</div>
+ <table>
+ <tr><td>${t("weekReviews")}</td><td><strong>${r.reviews}</strong></td></tr>
+ <tr><td>${t("weekCleared")}</td><td><strong>${r.cleared}</strong></td></tr>
+ <tr><td>${t("weekMocks")}</td><td><strong>${r.mockCount}</strong>${r.mockAvg===null?"":" · "+t("mockAvg")+" "+r.mockAvg+"%"}</td></tr>
+ </table>
+ <h3>${t("planStatus")}</h3>
+ ${r.plans.length?r.plans.map(p=>`<p><span class="pill">${esc(p.code)}</span> ${p.status==="ahead"?t("statusAhead"):p.status==="on"?t("statusOn"):t("statusBehind")} · ${t("perDay")} ${p.perDay} · ${t("daysLeft")} ${p.daysLeft}</p>`).join(""):`<p>${t("noPlan")}</p>`}
+ <p class="small muted">${t("historyNote")}</p>
+ <div class="row"><button class="btn" id="copyReport">${t("copyReport")}</button>
+ <button class="btn secondary" id="dlReport">${t("downloadReport")}</button></div></div>
+ <div class="card"><h3>${t("calendar")}</h3><p class="small muted">${t("calendarNote")}</p>
+ <div class="heat">${heat.map(d=>{const m=(S.dailyLog[d]||{}).minutes||0;
+  const cls=m>=60?"h3":m>=30?"h2":m>0?"h1":"";
+  return`<div class="${cls}" title="${d}: ${m} ${t("minUnit")}">${d.slice(8)}</div>`}).join("")}</div></div>`;
+ $("#copyReport").onclick=async()=>{try{await navigator.clipboard.writeText(weeklyReportMarkdown(now));toast(t("copied"))}
+  catch(e){download("certpath-weekly-report.md",weeklyReportMarkdown(now),"text/markdown")}};
+ $("#dlReport").onclick=()=>download("certpath-weekly-report.md",weeklyReportMarkdown(now),"text/markdown");
 }
 function renderCoach(){
  const child=S.settings.audience==="child";
@@ -492,13 +695,13 @@ function renderSettings(){
  $("#exportBtn").onclick=()=>download("certpath-backup.json",JSON.stringify(exportData(),null,2));
  $("#importFile").onchange=e=>readJsonFile(e.target.files[0],data=>{
   if(!data||!data.settings)throw new Error("bad backup");
-  const keys=S.aiSlots;S=Object.assign(defaults(),data);S.aiSlots=keys;save();applySettings();show(currentView);toast(t("imported"))});
+  const keys=S.aiSlots;S=migrateState(data);S.aiSlots=keys;save();applySettings();show(currentView);toast(t("imported"))});
 }
 function speak(text){try{const u=new SpeechSynthesisUtterance(text);
  u.lang=S.settings.lang==="en"?"en-US":S.settings.lang==="zh-Hans"?"zh-CN":"zh-HK";
  speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
-function download(name,text){const a=document.createElement("a");
- a.href=URL.createObjectURL(new Blob([text],{type:"application/json"}));a.download=name;a.click();
+function download(name,text,mime){const a=document.createElement("a");
+ a.href=URL.createObjectURL(new Blob([text],{type:mime||"application/json"}));a.download=name;a.click();
  setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
 function readJsonFile(file,fn){if(!file)return;const r=new FileReader();
  r.onload=()=>{try{fn(JSON.parse(r.result))}catch(e){toast(t("importFail"))}};r.readAsText(file)}

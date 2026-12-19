@@ -18,14 +18,17 @@ if hits: sys.exit(1)
 print("== 打包 ==")
 files = [f for f in ROOT.rglob("*") if f.is_file() and not {"dist","screenshots",".git"} & set(f.parts)
          and f.suffix not in {".pyc"} and "__pycache__" not in f.parts]
-zpath = DIST / "CertPathHub-v1.0.0.zip"
+zpath = DIST / "CertPathHub-v1.1.0.zip"
 with zipfile.ZipFile(zpath, "w", zipfile.ZIP_DEFLATED) as z:
     for f in sorted(files): z.write(f, f.relative_to(ROOT))
 sha = hashlib.sha256(zpath.read_bytes()).hexdigest()
 (DIST/"SHA256SUMS").write_text(f"{sha}  {zpath.name}\n")
-manifest = {"name":"續學橋 CertPath Hub","version":"1.0.0","files":[str(f.relative_to(ROOT)) for f in sorted(files)],
+manifest = {"name":"續學橋 CertPath Hub","version":"1.1.0","files":[str(f.relative_to(ROOT)) for f in sorted(files)],
             "zip":zpath.name,"sha256":sha}
 (DIST/"manifest.json").write_text(json.dumps(manifest,ensure_ascii=False,indent=2))
 report = f"# 合併報告\n\n- 測試：全通過\n- 三語：繁/簡/英字串齊全（測試驗證）\n- 密鑰掃描：乾淨\n- 打包：{zpath.name}（{len(files)} 檔）\n- SHA-256：{sha}\n"
 (DIST/"report.md").write_text(report)
 print(report)
+import shutil
+dest = ROOT.parent / "your_files" / "CertPathHub"; dest.mkdir(parents=True, exist_ok=True)
+shutil.copy(zpath, dest / zpath.name); print("已複製到", dest / zpath.name)
